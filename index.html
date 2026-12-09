@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-t="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flashcard Studio</title>
+<meta name="theme-color" content="#0F172A" id="tc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Flashcards">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" id="mf">
+<link rel="apple-touch-icon" id="ati">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0F172A;--pn:#1E293B;--tx:#E2E8F0;--mu:#94A3B8;--bd:#334155;--ac:#6366F1;--ok:#10B981;--no:#F59E0B;--sh:0 12px 32px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3)}
+[data-t=light]{--bg:#F1F5F9;--pn:#fff;--tx:#0F172A;--mu:#64748B;--bd:#E2E8F0;--sh:0 12px 32px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.08)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);touch-action:manipulation;overscroll-behavior:none;transition:background .25s,color .25s}
+h1{font-size:22px;margin:0;letter-spacing:-.02em}h3{margin:0 0 12px;font-size:17px}
+.mu{color:var(--mu);font-size:13px}.c{text-align:center}.grow{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wrap{max-width:920px;margin:0 auto;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:8px}
+.b{padding:9px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--pn);color:var(--tx);font:inherit;font-weight:500;cursor:pointer;transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
+.b:hover{border-color:var(--ac);transform:translateY(-1px)}.b:active{transform:scale(.96)}
+.b:disabled{opacity:.4;pointer-events:none}.b:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.pri,.on{background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important}
+.no{background:var(--no);border-color:var(--no);color:#1c1917}.okb{background:var(--ok);border-color:var(--ok);color:#04231a}
+kbd{font:500 11px "Fira Code",monospace;background:rgba(0,0,0,.18);border-radius:5px;padding:1px 6px;margin-left:6px}
+@media(hover:none){kbd{display:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:18px}
+.tile{background:var(--pn);border:1px solid var(--bd);border-top:3px solid var(--c);border-radius:14px;padding:16px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:10px}
+.tile h3{margin:0}
+.pb{height:6px;background:var(--bd);border-radius:9px;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:var(--c,var(--ac));border-radius:9px;transition:width .5s cubic-bezier(.34,1.3,.64,1)}
+#study{display:flex;flex-direction:column;gap:12px;height:100%;max-width:760px;margin:0 auto;padding:12px 16px 14px}
+#stage{position:relative;flex:1;min-height:240px;perspective:1500px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+#stage.pop{animation:pop .3s ease-out}@keyframes pop{from{opacity:.2;transform:translateY(10px) scale(.98)}}
+.fl{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.34,1.56,.64,1)}
+.fl.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;background:var(--pn);border:1px solid var(--bd);box-shadow:var(--sh);padding:18px 22px;display:flex;flex-direction:column;overflow:hidden}
+.face.bk{transform:rotateY(180deg);border-color:var(--ok);background:var(--pn);background:linear-gradient(160deg,var(--pn) 55%,color-mix(in srgb,var(--ok) 14%,var(--pn)))}
+.hd{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--ac);margin-bottom:8px}
+.bk .hd{color:var(--ok)}.mk{color:var(--ok);font-weight:500}
+.bd{flex:1;overflow:auto;display:flex;flex-direction:column;-webkit-overflow-scrolling:touch}
+.tx{margin:auto 0;white-space:pre-wrap;word-break:break-word;font-size:clamp(17px,2.6vw,22px);line-height:1.5}
+.mono{font-family:"Fira Code",ui-monospace,Menlo,Consolas,monospace;font-size:clamp(13px,2vw,16px);line-height:1.6;tab-size:4}
+.empty{margin:auto;text-align:center;max-width:380px;font-size:15px}
+dialog{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:16px;padding:20px;width:min(580px,92vw);max-height:92vh;box-shadow:var(--sh)}
+dialog::backdrop{background:rgba(2,6,23,.6);backdrop-filter:blur(4px)}
+dialog .row{margin-top:14px;justify-content:flex-end}
+input[type=text],textarea,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:16px Inter,system-ui,sans-serif}
+textarea{height:170px;resize:vertical;font:14px/1.5 "Fira Code",ui-monospace,monospace;margin-top:10px;white-space:pre}
+.sw{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.sw i{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .15s}.sw i.on{border-color:var(--tx);transform:scale(1.15)}
+.drop{border:2px dashed var(--bd);border-radius:12px;padding:14px;text-align:center;color:var(--mu);margin-top:10px}.drop.on{border-color:var(--ac);background:rgba(99,102,241,.12)}
+.lnk{color:var(--ac);cursor:pointer;font-weight:600}
+.pbox{border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg)}
+.pbox pre{margin:2px 0 10px;white-space:pre-wrap;word-break:break-word;font:13px/1.5 "Fira Code",ui-monospace,monospace;max-height:110px;overflow:auto}
+.pbox pre:last-child{margin-bottom:0}
+.dd{display:flex;flex-direction:column;gap:8px}.dd .b{text-align:left;width:100%}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:500;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="home" class="wrap">
+  <div class="top"><h1>Flashcard Studio</h1>
+    <div class="row"><button class="b" id="inst" hidden>Install app</button><button class="b" id="thm" aria-label="Toggle theme"></button><button class="b" id="dat">Backup</button></div></div>
+  <div class="row"><button class="b pri" id="nsub">New subject</button><button class="b" id="nimp">Import cards</button><button class="b" id="clr" hidden>Clear sample cards</button></div>
+  <div id="grid" class="grid"></div>
+</main>
+
+<main id="study" hidden>
+  <div class="row"><button class="b" id="bk">‹ Back</button><b id="sn" class="grow"></b><span class="mu" id="cnt"></span></div>
+  <div class="row"><button class="b" id="only">Study unmastered only</button><button class="b" id="shuf">Shuffle</button><button class="b" id="rst">Reset progress</button></div>
+  <div id="stage"><div class="fl" id="fl">
+    <section class="face"><div class="hd"><span>Question</span><span class="mk">✓ Mastered</span></div><div class="bd" id="qb"><div class="tx" id="qt"></div></div></section>
+    <section class="face bk"><div class="hd"><span>Answer</span><span class="mk">✓ Mastered</span></div><div class="bd" id="ab"><div class="tx" id="at"></div></div></section>
+  </div></div>
+  <div id="empty" class="empty mu" hidden></div>
+  <div id="rate" class="row"><button class="b no grow" id="rq" disabled>Review again<kbd>1</kbd></button><button class="b okb grow" id="rm" disabled>Mastered<kbd>2</kbd></button></div>
+  <div class="row"><button class="b" id="prv" aria-label="Previous card">‹</button><span class="mu grow c">Tap or Space to flip · swipe or ← → to move</span><button class="b" id="nxt" aria-label="Next card">›</button></div>
+  <div><div class="pb" id="pbar"><i id="pf"></i></div><div class="mu c" id="pt" style="margin-top:6px"></div></div>
+</main>
+
+<dialog id="dS"><h3 id="dst">New subject</h3><input type="text" id="sname" maxlength="40" placeholder="Subject name" autocomplete="off"><div class="sw" id="sw"></div>
+  <div class="row"><button class="b" data-x>Cancel</button><button class="b pri" id="ssv">Save</button></div></dialog>
+
+<dialog id="dI"><h3>Import cards</h3><select id="isub"></select>
+  <div class="drop" id="drop">Drop a .txt file here or <label class="lnk">browse<input type="file" id="ifile" accept=".txt,text/plain" hidden></label></div>
+  <textarea id="ita" spellcheck="false" placeholder="Q: Your question&#10;A: Your answer, as many lines as you need&#10;&#10;Q: Next question&#10;A: …"></textarea>
+  <div class="mu" id="det" style="margin-top:10px"></div>
+  <div class="pbox" id="pbox" hidden><div class="mu">Question</div><pre id="pq"></pre><div class="mu">Answer</div><pre id="pa"></pre>
+    <div class="row" style="margin:8px 0 0;justify-content:center"><button class="b" id="ppv">‹</button><button class="b" id="pnx">›</button></div></div>
+  <div class="row"><button class="b" data-x>Cancel</button><button class="b pri" id="iok" disabled>Import</button></div></dialog>
+
+<dialog id="dD"><h3>Backup &amp; data</h3>
+  <div class="dd"><button class="b" id="ej">Export backup (.json)</button><button class="b" id="et">Export backup (.txt)</button>
+  <label class="b">Restore backup<input type="file" id="rf" accept=".json,.txt,application/json,text/plain" hidden></label>
+  <button class="b" id="clr2">Clear sample cards</button></div>
+  <p class="mu">The .json backup keeps everything, including mastered progress. The .txt backup keeps subjects and cards, and can be re-imported or restored.</p>
+  <div class="row"><button class="b" data-x>Close</button></div></dialog>
+<div id="toast"></div>
+
+<script>
+const $=i=>document.getElementById(i),K='fcs.v1',COL=['#6366F1','#10B981','#F59E0B','#EF4444','#EC4899','#06B6D4','#8B5CF6','#84CC16'];
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SC=(q,a)=>({id:uid(),q,a,m:0,s:1});
+function seed(){return{t:'dark',subs:[
+{id:uid(),n:'Python',c:COL[0],cards:[SC('What is a list comprehension?','A concise way to build a list:\n\nsquares = [x**2 for x in range(5)]\n# [0, 1, 4, 9, 16]'),SC('How do you define a function in Python?','def greet(name):\n    return f"Hello, {name}!"'),SC('What does len([1, 2, 3]) return?','3')]},
+{id:uid(),n:'Maths',c:COL[1],cards:[SC('State the quadratic formula.','x = (−b ± √(b² − 4ac)) / 2a'),SC('What is the derivative of sin(x)?','cos(x)'),SC('What is Euler’s identity?','e^(iπ) + 1 = 0')]},
+{id:uid(),n:'Web Development',c:COL[2],cards:[SC('What does CSS stand for?','Cascading Style Sheets'),SC('Which element holds a page’s visible content?','<body>\n  …\n</body>')]}]}}
+let D;try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!D||!Array.isArray(D.subs))D=seed();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){alert('Could not save to this browser. Export a backup now.')}};
+let view='home',sid=null,order=[],idx=0,flipped=false,only=false,shuf=false,editId=null,selCol=COL[0],pc=[],pi=0;
+const sub=()=>D.subs.find(s=>s.id===sid),prog=s=>[s.cards.filter(c=>c.m).length,s.cards.length];
+const code=t=>/```|^(?: {2,}|\t)\S|^\s*(?:def \w+\(|class \w+[(:]|import \w|from \w+ import|function \w+\(|const \w+ ?=|let \w+ ?=|print\(|<\/?[a-z][\w-]*[^>]*>)/m.test(t);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)}
+
+function render(){document.documentElement.dataset.t=D.t;$('tc').content=D.t==='dark'?'#0F172A':'#F1F5F9';$('thm').textContent=D.t==='dark'?'Light mode':'Dark mode';
+$('home').hidden=view!=='home';$('study').hidden=view!=='study';view==='home'?home():study()}
+function home(){$('clr').hidden=!D.subs.some(s=>s.cards.some(c=>c.s));
+$('grid').innerHTML=D.subs.map(s=>{const[m,t]=prog(s);return`<div class="tile" style="--c:${s.c}"><h3>${esc(s.n)}</h3><div class="mu">${m} / ${t} Mastered</div><div class="pb"><i style="width:${t?m/t*100:0}%"></i></div><div class="row"><button class="b pri" data-a="study" data-i="${s.id}">Study</button><button class="b" data-a="imp" data-i="${s.id}">Import</button><button class="b" data-a="edit" data-i="${s.id}" aria-label="Edit subject">Edit</button><button class="b" data-a="del" data-i="${s.id}" aria-label="Delete subject">Delete</button></div></div>`}).join('')||'<p class="mu">No subjects yet. Create one to begin.</p>'}
+
+function build(){const s=sub();let ids=s.cards.filter(c=>!only||!c.m).map(c=>c.id);
+if(shuf)for(let i=ids.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[ids[i],ids[j]]=[ids[j],ids[i]]}
+order=ids;idx=Math.min(idx,Math.max(0,order.length-1))}
+function study(){const s=sub(),[m,t]=prog(s),c=s.cards.find(x=>x.id===order[idx]);
+$('sn').textContent=s.n;$('sn').style.color=s.c;$('cnt').textContent=order.length?`${idx+1} / ${order.length}`:'';
+$('pt').textContent=`${m} / ${t} Mastered`;$('pf').style.width=(t?m/t*100:0)+'%';$('pbar').style.setProperty('--c',s.c);
+$('only').classList.toggle('on',only);$('shuf').classList.toggle('on',shuf);
+$('stage').hidden=$('rate').hidden=!c;$('empty').hidden=!!c;$('prv').disabled=$('nxt').disabled=order.length<2;
+if(!c){$('empty').textContent=t?'Every card here is mastered. Turn off “Study unmastered only” to revisit them.':'No cards yet. Go back and tap Import on this subject.';return}
+const f=$('fl');f.style.transition='none';f.classList.remove('flip');flipped=false;
+$('qt').textContent=c.q;$('at').textContent=c.a;$('qt').classList.toggle('mono',code(c.q));$('at').classList.toggle('mono',code(c.a));
+$('qb').scrollTop=$('ab').scrollTop=0;document.querySelectorAll('.mk').forEach(e=>e.hidden=!c.m);
+$('rq').disabled=$('rm').disabled=true;void f.offsetWidth;f.style.transition='';
+const st=$('stage');st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}
+function flip(){if(!order.length)return;flipped=!flipped;$('fl').classList.toggle('flip',flipped);if(flipped)$('rq').disabled=$('rm').disabled=false}
+function go(d){if(order.length>1){idx=(idx+d+order.length)%order.length;study()}}
+function rate(m){if(!flipped||!order.length)return;const c=sub().cards.find(x=>x.id===order[idx]);c.m=m;save();
+if(only&&m){order.splice(idx,1);idx=Math.min(idx,Math.max(0,order.length-1))}else if(order.length)idx=(idx+1)%order.length;study()}
+function openStudy(i){sid=i;only=shuf=false;idx=0;build();view='study';render()}
+
+/* parser: Q:/A: blocks, multi-line, text kept exactly as written */
+const cl=s=>s.replace(/^(?:[ \t]*\n)+/,'').replace(/\s+$/,'');
+function parse(t){t=t.replace(/\r\n?/g,'\n');const R=/^ {0,3}(Q|A|Question|Answer)[ \t]*\d*[ \t]*:[ \t]?(.*)$/,out=[];let c=null,f=null;
+const fin=()=>{if(c&&c.a!=null){const q=cl(c.q),a=cl(c.a);if(q&&a)out.push({q,a})}};
+for(const l of t.split('\n')){const m=R.exec(l);
+if(m){const k=m[1][0];if(k==='Q'){fin();c={q:m[2],a:null};f='q';continue}if(k==='A'&&c&&c.a==null){c.a=m[2];f='a';continue}}
+if(c)c[f]+='\n'+l}
+fin();return out}
+
+/* subjects */
+function swatch(){$('sw').innerHTML=COL.map(c=>`<i data-c="${c}" style="background:${c}" class="${c===selCol?'on':''}"></i>`).join('')}
+function openSub(i){editId=i;const s=D.subs.find(x=>x.id===i);$('dst').textContent=s?'Edit subject':'New subject';$('sname').value=s?s.n:'';selCol=s?s.c:COL[D.subs.length%COL.length];swatch();$('dS').showModal()}
+$('sw').onclick=e=>{if(e.target.dataset.c){selCol=e.target.dataset.c;swatch()}};
+$('ssv').onclick=()=>{const n=$('sname').value.trim();if(!n){$('sname').focus();return}
+const s=D.subs.find(x=>x.id===editId);if(s){s.n=n;s.c=selCol}else D.subs.push({id:uid(),n,c:selCol,cards:[]});save();$('dS').close();render()};
+$('sname').onkeydown=e=>{if(e.key==='Enter')$('ssv').click()};
+$('grid').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,i}=b.dataset,s=D.subs.find(x=>x.id===i);
+if(a==='study')openStudy(i);else if(a==='imp')openImp(i);else if(a==='edit')openSub(i);
+else if(a==='del'&&confirm(`Delete “${s.n}” and its ${s.cards.length} cards? This can’t be undone.`)){D.subs=D.subs.filter(x=>x!==s);save();render()}};
+
+/* import */
+function openImp(i){if(!D.subs.length){toast('Create a subject first');return}
+$('isub').innerHTML=D.subs.map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('');$('isub').value=i||D.subs[0].id;$('ita').value='';upd();$('dI').showModal()}
+function upd(){pc=parse($('ita').value);pi=0;draw()}
+function draw(){const n=pc.length;$('det').textContent=n?`Detected ${n} card${n>1?'s':''}. Preview card #${pi+1}`:'Detected 0 cards. Start each question with “Q:” and each answer with “A:”.';
+$('pbox').hidden=!n;if(n){$('pq').textContent=pc[pi].q;$('pa').textContent=pc[pi].a}
+$('ppv').disabled=$('pnx').disabled=n<2;$('iok').disabled=!n;$('iok').textContent=n?`Import ${n} card${n>1?'s':''}`:'Import'}
+$('ita').oninput=upd;$('ppv').onclick=()=>{pi=(pi-1+pc.length)%pc.length;draw()};$('pnx').onclick=()=>{pi=(pi+1)%pc.length;draw()};
+function readFile(f){if(!f)return;if(f.size>5e6){toast('File is too large (5 MB max)');return}f.text().then(t=>{$('ita').value=t;upd()})}
+$('ifile').onchange=e=>{readFile(e.target.files[0]);e.target.value=''};
+const dr=$('drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('on')};dr.ondragleave=()=>dr.classList.remove('on');
+dr.ondrop=e=>{e.preventDefault();dr.classList.remove('on');readFile(e.dataTransfer.files[0])};
+$('iok').onclick=()=>{const s=D.subs.find(x=>x.id===$('isub').value);if(!s||!pc.length)return;
+pc.forEach(c=>s.cards.push({id:uid(),q:c.q,a:c.a,m:0}));save();$('dI').close();render();toast(`Imported ${pc.length} cards into ${s.n}`)};
+
+/* backup */
+async function dl(name,txt,type){const f=new File([txt],name,{type});
+if(/iP(hone|ad)/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2e3)}
+const day=()=>new Date().toISOString().slice(0,10);
+$('ej').onclick=()=>dl(`flashcards-backup-${day()}.json`,JSON.stringify(D,null,2),'application/json');
+$('et').onclick=()=>dl(`flashcards-backup-${day()}.txt`,D.subs.map(s=>`=== SUBJECT: ${s.n} ===\n\n`+s.cards.map(c=>`Q: ${c.q}\nA: ${c.a}`).join('\n\n')).join('\n\n')+'\n','text/plain');
+function restore(f){f.text().then(t=>{try{
+if(/^\s*[{[]/.test(t)){const j=JSON.parse(t);if(!j||!Array.isArray(j.subs))throw 0;
+if(!confirm('Replace everything in this app with the backup?'))return;
+D={t:j.t==='light'?'light':'dark',subs:j.subs.map(s=>({id:s.id||uid(),n:String(s.n||'Untitled'),c:s.c||COL[0],cards:(s.cards||[]).map(c=>({id:c.id||uid(),q:String(c.q),a:String(c.a),m:c.m?1:0,s:c.s?1:0}))}))}}
+else{const p=t.replace(/\r\n?/g,'\n').split(/^=== SUBJECT: (.*) ===[ \t]*$/m);let n=0;
+for(let i=1;i<p.length;i+=2){const cards=parse(p[i+1]).map(c=>({id:uid(),q:c.q,a:c.a,m:0}));n+=cards.length;D.subs.push({id:uid(),n:p[i],c:COL[D.subs.length%COL.length],cards})}
+if(!n)throw 0}
+save();view='home';render();toast('Backup restored')}catch(e){toast('That file isn’t a valid backup')}})}
+$('rf').onchange=e=>{const f=e.target.files[0];e.target.value='';f&&restore(f)};
+function clearSamples(){D.subs.forEach(s=>s.cards=s.cards.filter(c=>!c.s));save();render();toast('Sample cards cleared')}
+$('clr').onclick=$('clr2').onclick=()=>{clearSamples();$('dD').open&&$('dD').close()};
+
+/* wiring */
+$('nsub').onclick=()=>openSub(null);$('nimp').onclick=()=>openImp();$('dat').onclick=()=>$('dD').showModal();
+$('thm').onclick=()=>{D.t=D.t==='dark'?'light':'dark';save();render()};
+$('bk').onclick=()=>{view='home';render()};
+$('only').onclick=()=>{only=!only;idx=0;build();study()};$('shuf').onclick=()=>{shuf=!shuf;idx=0;build();study()};
+$('rst').onclick=()=>{if(confirm('Reset mastered progress for this subject?')){sub().cards.forEach(c=>c.m=0);save();idx=0;build();study()}};
+$('rq').onclick=()=>rate(0);$('rm').onclick=()=>rate(1);$('prv').onclick=()=>go(-1);$('nxt').onclick=()=>go(1);
+document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)x.closest('dialog').close();const b=e.target.closest('.b');if(b)b.blur()});
+let tx=0,ty=0,sw=0;const st=$('stage');
+st.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+st.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){sw=Date.now();go(dx<0?1:-1)}},{passive:true});
+st.onclick=()=>{if(Date.now()-sw>400)flip()};
+addEventListener('keydown',e=>{if(view!=='study'||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+const k=e.key;if(k===' '){e.preventDefault();flip()}else if(k==='ArrowRight')go(1);else if(k==='ArrowLeft')go(-1);else if(k==='1')rate(0);else if(k==='2')rate(1);else if(k==='Escape'){view='home';render()}});
+
+/* PWA: generated icons and manifest, install button, service worker */
+function ico(n){const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,n,n);
+g.addColorStop(0,'#6366F1');g.addColorStop(1,'#22D3EE');x.fillStyle='#0F172A';x.fillRect(0,0,n,n);x.fillStyle=g;x.beginPath();x.roundRect(n*.2,n*.24,n*.6,n*.52,n*.09);x.fill();
+x.fillStyle='#0F172A';x.font=`700 ${n*.36}px Inter,system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('F',n/2,n*.52);return c.toDataURL('image/png')}
+try{$('ati').href=ico(180);const u=location.href.split(/[?#]/)[0];
+const mf={name:'Flashcard Studio',short_name:'Flashcards',start_url:u,scope:u.replace(/[^/]*$/,''),display:'standalone',background_color:'#0F172A',theme_color:'#0F172A',icons:[{src:ico(192),sizes:'192x192',type:'image/png'},{src:ico(512),sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+$('mf').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}))}catch(e){}
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
+$('inst').onclick=()=>{if(dp)dp.prompt();$('inst').hidden=true};
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
