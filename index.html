@@ -107,8 +107,8 @@ textarea{height:180px;resize:vertical;font:13.5px/1.55 "Fira Code",ui-monospace,
     <section class="face bk"><div class="hd"><span class="chip">Answer</span><span class="mk">✓ Mastered</span></div><div class="bd" id="ab"><div class="tx" id="at"></div></div></section>
   </div></div></div>
   <div id="empty" class="empty mu" hidden></div>
-  <div id="rate" class="row"><button class="b no grow" id="rq" disabled>Review again<kbd>1</kbd></button><button class="b okb grow" id="rm" disabled>Mastered<kbd>2</kbd></button></div>
-  <div class="row"><button class="b" id="prv" aria-label="Previous card">‹</button><span class="mu grow c">Tap or Space to flip · swipe or ← → to move</span><button class="b" id="nxt" aria-label="Next card">›</button></div>
+  <div id="rate" class="row"><button class="b no grow" id="rq" disabled>Review again<kbd>← or 1</kbd></button><button class="b okb grow" id="rm" disabled>Mastered<kbd>→ or 2</kbd></button></div>
+  <div class="row"><button class="b" id="prv" aria-label="Previous card">‹</button><span class="mu grow c" id="hint"></span><button class="b" id="nxt" aria-label="Next card">›</button></div>
   <div><div class="pb" id="pbar"><i id="pf"></i></div><div class="mu c" id="pt" style="margin-top:6px"></div></div>
 </main>
 
@@ -163,12 +163,13 @@ $('pt').textContent=`${m} / ${t} Mastered`;$('pf').style.width=(t?m/t*100:0)+'%'
 $('only').classList.toggle('on',only);$('shuf').classList.toggle('on',shuf);
 $('stage').hidden=$('rate').hidden=!c;$('empty').hidden=!!c;$('prv').disabled=$('nxt').disabled=order.length<2;
 if(!c){$('empty').textContent=t?'Every card here is mastered. Turn off “Study unmastered only” to revisit them.':'No cards yet. Go back and tap Import on this subject.';return}
-const f=$('fl');f.style.transition='none';f.classList.remove('flip');flipped=false;
+const f=$('fl');f.style.transition='none';f.classList.remove('flip');flipped=false;$('hint').textContent=H0;
 const sz=t=>t.length>240?' sm':t.length>90?' md':'';$('qt').textContent=c.q;$('at').textContent=c.a;$('qt').className='tx'+sz(c.q)+(code(c.q)?' mono':'');$('at').className='tx'+sz(c.a)+(code(c.a)?' mono':'');
 $('qb').scrollTop=$('ab').scrollTop=0;document.querySelectorAll('.mk').forEach(e=>e.hidden=!c.m);
 $('rq').disabled=$('rm').disabled=true;void f.offsetWidth;f.style.transition='';
 const st=$('stage');st.classList.remove('pop');void st.offsetWidth;st.classList.add('pop')}
-function flip(){if(!order.length)return;flipped=!flipped;$('fl').classList.toggle('flip',flipped);if(flipped)$('rq').disabled=$('rm').disabled=false}
+const H0='Tap or press Space to flip. Arrows move between cards.',H1='Swipe or press ← to review again, → for mastered.';
+function flip(){if(!order.length)return;flipped=!flipped;$('hint').textContent=flipped?H1:H0;$('fl').classList.toggle('flip',flipped);if(flipped)$('rq').disabled=$('rm').disabled=false}
 function go(d){if(order.length>1){idx=(idx+d+order.length)%order.length;$('stage').dataset.d=d>0?'n':'p';study()}}
 function rate(m){if(!flipped||!order.length)return;const c=sub().cards.find(x=>x.id===order[idx]);c.m=m;save();
 if(only&&m){order.splice(idx,1);idx=Math.min(idx,Math.max(0,order.length-1))}else if(order.length)idx=(idx+1)%order.length;$('stage').dataset.d='n';study()}
@@ -240,10 +241,10 @@ $('rq').onclick=()=>rate(0);$('rm').onclick=()=>rate(1);$('prv').onclick=()=>go(
 document.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)x.closest('dialog').close();const b=e.target.closest('.b');if(b)b.blur()});
 let tx=0,ty=0,sw=0;const st=$('stage');
 st.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
-st.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){sw=Date.now();go(dx<0?1:-1)}},{passive:true});
+st.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){sw=Date.now();flipped?rate(dx>0?1:0):go(dx<0?1:-1)}},{passive:true});
 st.onclick=()=>{if(Date.now()-sw>400)flip()};
 addEventListener('keydown',e=>{if(view!=='study'||document.querySelector('dialog[open]')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-const k=e.key;if(k===' '){e.preventDefault();flip()}else if(k==='ArrowRight')go(1);else if(k==='ArrowLeft')go(-1);else if(k==='1')rate(0);else if(k==='2')rate(1);else if(k==='Escape'){view='home';render()}});
+const k=e.key;if(k===' '){e.preventDefault();flip()}else if(k==='ArrowRight')flipped?rate(1):go(1);else if(k==='ArrowLeft')flipped?rate(0):go(-1);else if(k==='1')rate(0);else if(k==='2')rate(1);else if(k==='Escape'){view='home';render()}});
 
 /* 3D tilt (mouse only) */
 const tl=$('tilt');
